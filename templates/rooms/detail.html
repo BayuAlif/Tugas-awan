@@ -1,0 +1,77 @@
+{% extends "app.html" %}
+{% block title %}{{ room.code }} schedule{% endblock %}
+
+{% block content %}
+<nav class="crumbs"><a href="{% url 'room_list' %}">Rooms</a>{% icon "chevron-right" 14 %}<span class="mono">{{ room.code }}</span></nav>
+<div class="page-head">
+  <div>
+    <h1>{{ room.name }}</h1>
+    <p>Schedule for {{ date|date:"l, j F Y" }}</p>
+  </div>
+  {% if room.is_available %}
+  <a class="btn btn-primary" href="{% url 'booking_create' %}?room={{ room.pk }}&date={{ date|date:'Y-m-d' }}">{% icon "calendar-plus" 16 %} New booking</a>
+  {% endif %}
+</div>
+
+{% if not room.is_available %}
+<div class="alert alert-warning">{% icon "wrench" 16 %}<span>This room is under maintenance and can't be booked right now.</span></div>
+{% endif %}
+
+<div class="split">
+  <aside class="stack">
+    <div class="card card-body room-info">
+      <div class="room-top">
+        <span class="room-code">{{ room.code }}</span>
+        {% include "partials/badge.html" with status=room.status label=room.get_status_display %}
+      </div>
+      <div class="room-meta">
+        <div>{% icon "building-2" 15 %}{{ room.building }}</div>
+        <div>{% icon "layers" 15 %}Floor {{ room.floor }}</div>
+        <div>{% icon "users" 15 %}{{ room.capacity }} seats</div>
+      </div>
+      {% if room.facility_list %}
+      <div class="tags">{% for f in room.facility_list %}<span class="tag">{{ f }}</span>{% endfor %}</div>
+      {% endif %}
+    </div>
+
+    <div class="card card-body">
+      <h2 class="card-title">Date</h2>
+      <form method="get" class="date-nav">
+        <a class="icon-btn bordered" href="?date={{ prev_day|date:'Y-m-d' }}" aria-label="Previous day">{% icon "chevron-left" 16 %}</a>
+        <input class="input" type="date" name="date" value="{{ date|date:'Y-m-d' }}" data-autosubmit aria-label="Pick a date">
+        <a class="icon-btn bordered" href="?date={{ next_day|date:'Y-m-d' }}" aria-label="Next day">{% icon "chevron-right" 16 %}</a>
+      </form>
+      {% if date != today %}<a class="link small" href="?">Back to today</a>{% endif %}
+    </div>
+  </aside>
+
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">{{ date|date:"D, j M" }} · {{ blocks|length }} booking{{ blocks|length|pluralize }}</h2>
+      <div class="legend">
+        <span><i class="dot dot-approved"></i>Approved</span>
+        <span><i class="dot dot-pending"></i>Pending</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="timeline">
+        <div class="tl-hours" style="height: {{ track_height }}px">
+          {% for h in hours %}<span style="top: {{ h.top }}px">{{ h.label }}</span>{% endfor %}
+        </div>
+        <div class="tl-track" style="height: {{ track_height }}px">
+          {% for blk in blocks %}
+          <div class="tl-block {{ blk.b.status }}{% if blk.compact %} compact{% endif %}" style="top: {{ blk.top }}px; height: {{ blk.height }}px">
+            <span class="tl-time">{{ blk.b.start_time|time:"H:i" }}–{{ blk.b.end_time|time:"H:i" }}</span>
+            <span class="tl-title">{{ blk.b.purpose }}</span>
+            {% if not blk.compact %}<span class="tl-who">{{ blk.b.user.first_name|default:blk.b.user.email }} · {{ blk.b.attendees }} people</span>{% endif %}
+          </div>
+          {% empty %}
+          <div class="tl-free">Free all day</div>
+          {% endfor %}
+          {% if now_top is not None %}<div class="tl-now" style="top: {{ now_top }}px"><span></span></div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

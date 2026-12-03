@@ -1,0 +1,90 @@
+{% extends "app.html" %}
+{% block title %}Bookings{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bookings</h1>
+    <p>{% if user.is_staff %}Every room request on campus. Approve or reject the pending ones.{% else %}Your room requests and their status.{% endif %}</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'booking_create' %}">{% icon "plus" 16 %} New booking</a>
+</div>
+
+<nav class="tabs">
+  {% for t in tabs %}
+  <a href="?status={{ t.key }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if t.key == status %}active{% endif %}">{{ t.label }}<span class="n">{{ t.count }}</span></a>
+  {% endfor %}
+</nav>
+
+<form class="toolbar" method="get">
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="search">
+    {% icon "search" 16 %}
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search purpose, room{% if user.is_staff %} or person{% endif %}" aria-label="Search bookings">
+  </label>
+</form>
+
+<div class="table-wrap">
+  {% if bookings %}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Room</th>
+        {% if user.is_staff %}<th>Requested by</th>{% endif %}
+        <th>Date</th>
+        <th>Time</th>
+        <th>Purpose</th>
+        <th>Status</th>
+        <th class="ta-r">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td class="mono muted nowrap">{{ b.code }}</td>
+        <td class="nowrap"><span class="room-code">{{ b.room.code }}</span><span class="cell-sub">{{ b.room.name }}</span></td>
+        {% if user.is_staff %}<td class="nowrap" title="{{ b.user.email }}">{{ b.user.first_name|default:b.user.email }}</td>{% endif %}
+        <td class="nowrap">{{ b.date|date:"D, d M" }}<span class="cell-sub">{{ b.date|date:"Y" }}</span></td>
+        <td class="mono nowrap">{{ b.start_time|time:"H:i" }}–{{ b.end_time|time:"H:i" }}</td>
+        <td class="cell-purpose">{{ b.purpose }}<span class="cell-sub">{{ b.attendees }} people</span></td>
+        <td>{% include "partials/badge.html" with status=b.status label=b.get_status_display %}</td>
+        <td>
+          <div class="td-actions">
+          {% if b.status == "pending" and user.is_staff %}
+            <form method="post" action="{% url 'booking_action' b.pk 'approve' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm">{% icon "check" 14 %} Approve</button>
+            </form>
+            <form method="post" action="{% url 'booking_action' b.pk 'reject' %}"
+                  data-confirm="Reject {{ b.code }} ({{ b.room.code }}, {{ b.date|date:'d M' }} {{ b.start_time|time:'H:i' }}–{{ b.end_time|time:'H:i' }})? The requester will see it as rejected."
+                  data-confirm-label="Reject booking">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-secondary btn-sm text-danger">{% icon "x" 14 %} Reject</button>
+            </form>
+          {% elif b.status == "pending" and b.user_id == user.id %}
+            <form method="post" action="{% url 'booking_action' b.pk 'cancel' %}"
+                  data-confirm="Cancel {{ b.code }} for {{ b.room.code }} on {{ b.date|date:'d M' }}? The slot will be released."
+                  data-confirm-label="Cancel booking">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm text-danger">Cancel</button>
+            </form>
+          {% else %}
+            <span class="faint">—</span>
+          {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    {% icon "inbox" 28 %}
+    <strong>Nothing here</strong>
+    <p>{% if q or status %}No bookings match this filter.{% else %}No bookings yet.{% endif %}</p>
+    {% if q or status %}<a class="btn btn-secondary btn-sm" href="{% url 'booking_list' %}">Show all</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

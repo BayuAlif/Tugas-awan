@@ -1,0 +1,72 @@
+{% extends "app.html" %}
+{% block title %}New booking{% endblock %}
+
+{% block content %}
+<nav class="crumbs"><a href="{% url 'booking_list' %}">Bookings</a>{% icon "chevron-right" 14 %}<span>New booking</span></nav>
+<div class="page-head">
+  <div>
+    <h1>New booking</h1>
+    <p>Requests stay pending until an admin approves them.</p>
+  </div>
+</div>
+
+<div class="split split-form">
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <div class="card-body form-grid">
+      {% if form.non_field_errors %}
+        <div class="alert">{% icon "circle-x" 16 %}<span>{{ form.non_field_errors.0 }}</span></div>
+      {% endif %}
+      {% include "partials/field.html" with field=form.room %}
+      <div class="form-row form-row-3 even">
+        {% include "partials/field.html" with field=form.date %}
+        {% include "partials/field.html" with field=form.start_time %}
+        {% include "partials/field.html" with field=form.end_time %}
+      </div>
+      <p class="hint">{% icon "clock" 14 %} Rooms can be booked between 07:00 and 21:00.</p>
+      {% include "partials/field.html" with field=form.attendees %}
+      {% include "partials/field.html" with field=form.purpose %}
+    </div>
+    <div class="card-foot">
+      <a class="btn btn-secondary" href="{% url 'booking_list' %}">Cancel</a>
+      <button class="btn btn-primary" type="submit">Submit booking</button>
+    </div>
+  </form>
+
+  <aside class="card">
+    <div class="card-head">
+      <h2 class="card-title">Already booked</h2>
+    </div>
+    {% if side_room %}
+      <div class="card-body side-room">
+        <span class="room-code">{{ side_room.code }}</span>
+        <div>
+          <strong>{{ side_room.name }}</strong>
+          <span class="cell-sub">{{ side_date|date:"l, j M Y" }}</span>
+        </div>
+      </div>
+      {% if taken %}
+      <ul class="slot-list">
+        {% for b in taken %}
+        <li>
+          <span class="slot-time">{{ b.start_time|time:"H:i" }}–{{ b.end_time|time:"H:i" }}</span>
+          <span class="slot-what">{{ b.purpose }}</span>
+          {% include "partials/badge.html" with status=b.status label=b.get_status_display %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="side-free">{% icon "circle-check" 16 %} Free all day</p>
+      {% endif %}
+      <div class="card-foot start">
+        <a class="link small" href="{% url 'room_detail' side_room.pk %}?date={{ side_date|date:'Y-m-d' }}">Open full schedule {% icon "arrow-right" 14 %}</a>
+      </div>
+    {% else %}
+      <div class="empty compact">
+        {% icon "calendar" 24 %}
+        <p>Open a room from <a class="link" href="{% url 'room_list' %}">Rooms</a> and press <strong>Book</strong> to see which hours are already taken.</p>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<article class="room-card{% if not room.is_available %} is-off{% endif %}">
+  <div class="room-top">
+    <span class="room-code">{{ room.code }}</span>
+    {% include "partials/badge.html" with status=room.status label=room.get_status_display %}
+  </div>
+
+  <div>
+    <h3 class="room-name">{{ room.name }}</h3>
+    <div class="room-meta">
+      <div>{% icon "building-2" 15 %}{{ room.building }} · Floor {{ room.floor }}</div>
+      <div>{% icon "users" 15 %}{{ room.capacity }} seats</div>
+      <div>{% icon "clock" 15 %}{% if room.today_count %}{{ room.today_count }} booking{{ room.today_count|pluralize }} today{% else %}Free all day today{% endif %}</div>
+    </div>
+  </div>
+
+  {% if room.facility_list %}
+  <div class="tags">{% for f in room.facility_list %}<span class="tag">{{ f }}</span>{% endfor %}</div>
+  {% endif %}
+
+  <div class="room-foot">
+    <a class="btn btn-secondary btn-sm" href="{% url 'room_detail' room.pk %}">{% icon "calendar" 15 %} Schedule</a>
+    {% if room.is_available %}
+      <a class="btn btn-primary btn-sm" href="{% url 'booking_create' %}?room={{ room.pk }}">Book</a>
+    {% else %}
+      <span class="off-note">{% icon "wrench" 14 %} Under repair</span>
+    {% endif %}
+    {% if user.is_staff %}
+    <span class="spacer"></span>
+    <button type="button" class="icon-btn" title="Edit room"
+            data-open="room-modal"
+            data-action="{% url 'room_update' room.pk %}"
+            data-title="Edit {{ room.code }}"
+            data-submit="Save changes"
+            data-f-code="{{ room.code }}"
+            data-f-name="{{ room.name }}"
+            data-f-building="{{ room.building }}"
+            data-f-floor="{{ room.floor }}"
+            data-f-capacity="{{ room.capacity }}"
+            data-f-facilities="{{ room.facilities }}"
+            data-f-status="{{ room.status }}">{% icon "pencil" 15 %}</button>
+    <form method="post" action="{% url 'room_delete' room.pk %}"
+          data-confirm="Delete {{ room.code }} · {{ room.name }}? Every booking for this room will be removed too."
+          data-confirm-label="Delete room">
+      {% csrf_token %}
+      <button type="submit" class="icon-btn danger" title="Delete room">{% icon "trash-2" 15 %}</button>
+    </form>
+    {% endif %}
+  </div>
+</article>

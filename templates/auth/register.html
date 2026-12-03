@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block body %}
+<main class="auth">
+  <div class="auth-card">
+    <div class="auth-brand">{% include "partials/logo.html" %}<span>RoomBook</span></div>
+    <h1>Register</h1>
+    <p class="auth-sub">Use your campus email so the admin can verify you.</p>
+
+    <form method="post" class="form-grid" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with field=form.full_name %}
+      {% include "partials/field.html" with field=form.email %}
+      {% include "partials/field.html" with field=form.password1 %}
+      {% include "partials/field.html" with field=form.password2 %}
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+    </form>
+
+    <p class="auth-foot">Already registered? <a class="link" href="{% url 'login' %}">Login</a></p>
+  </div>
+</main>
+{% endblock %}

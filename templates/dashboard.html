@@ -1,0 +1,78 @@
+{% extends "app.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>{{ today|date:"l, j F Y" }}</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'booking_create' %}">{% icon "plus" 16 %} New booking</a>
+</div>
+
+<section class="stats">
+  {% for s in stats %}
+  <div class="stat">
+    <div class="stat-label tone-{{ s.tone }}">{% icon s.icon 16 %}{{ s.label }}</div>
+    <div class="stat-value">{{ s.value }}</div>
+    <div class="stat-foot">{{ s.foot }}</div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="dash-grid">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Bookings this week</h2>
+        <p class="card-sub">{{ week_start|date:"j M" }} – {{ week_end|date:"j M Y" }}, all rooms</p>
+      </div>
+      <span class="mono muted small">{{ week_total }} total</span>
+    </div>
+    <div class="card-body">
+      <div class="chart" role="img" aria-label="Bookings per day this week">
+        {% for d in chart %}
+        <div class="chart-col{% if d.today %} is-today{% endif %}">
+          <div class="chart-bar" style="height: {{ d.pct }}%"><span class="chart-val">{{ d.count }}</span></div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="chart-labels">
+        {% for d in chart %}<span{% if d.today %} class="is-today"{% endif %}>{{ d.day|date:"D" }}<small>{{ d.day|date:"j" }}</small></span>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">Recent activity</h2>
+      <a class="link small" href="{% url 'booking_list' %}">View all</a>
+    </div>
+    {% if recent %}
+    <ul class="activity">
+      {% for b in recent %}
+      <li>
+        <span class="room-code">{{ b.room.code }}</span>
+        <div class="act-main">
+          <strong>{{ b.purpose }}</strong>
+          <span>{% if user.is_staff %}{{ b.user.first_name|default:b.user.email }} · {% endif %}{{ b.room.name }}</span>
+        </div>
+        {% include "partials/badge.html" with status=b.status label=b.get_status_display %}
+        <div class="act-when mono">
+          <span>{{ b.date|date:"d M" }}</span>
+          <span>{{ b.start_time|time:"H:i" }}–{{ b.end_time|time:"H:i" }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      {% icon "inbox" 28 %}
+      <strong>No bookings yet</strong>
+      <p>Find a room and send your first request.</p>
+      <a class="btn btn-secondary btn-sm" href="{% url 'room_list' %}">Browse rooms</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

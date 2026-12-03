@@ -1,0 +1,72 @@
+{% extends "app.html" %}
+{% block title %}Rooms{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Rooms</h1>
+    <p>{{ rooms|length }} room{{ rooms|length|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</p>
+  </div>
+  {% if user.is_staff %}
+  <button type="button" class="btn btn-primary"
+          data-open="room-modal" data-action="{% url 'room_create' %}"
+          data-title="Add room" data-submit="Add room">{% icon "plus" 16 %} Add room</button>
+  {% endif %}
+</div>
+
+<form class="toolbar" method="get">
+  <label class="search">
+    {% icon "search" 16 %}
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search code, name, building or facility" aria-label="Search rooms">
+  </label>
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <div class="segmented" role="tablist">
+    <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="{% if not status %}active{% endif %}">All</a>
+    {% for value, label in statuses %}
+    <a href="?status={{ value }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if status == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</form>
+
+{% if rooms %}
+<div class="room-grid">
+  {% for room in rooms %}{% include "partials/room_card.html" %}{% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  {% icon "search" 28 %}
+  <strong>No rooms found</strong>
+  <p>Try a different keyword or clear the filter.</p>
+  <a class="btn btn-secondary btn-sm" href="{% url 'room_list' %}">Clear search</a>
+</div>
+{% endif %}
+
+{% if user.is_staff %}
+<dialog class="modal" id="room-modal">
+  <form method="post" action="{% url 'room_create' %}" novalidate>
+    {% csrf_token %}
+    <div class="modal-head">
+      <h2 class="modal-title" data-modal-title>Add room</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close">{% icon "x" 18 %}</button>
+    </div>
+    <div class="modal-body form-grid">
+      <div class="form-row">
+        {% include "partials/field.html" with field=form.code %}
+        {% include "partials/field.html" with field=form.status %}
+      </div>
+      {% include "partials/field.html" with field=form.name %}
+      <div class="form-row form-row-3">
+        {% include "partials/field.html" with field=form.building %}
+        {% include "partials/field.html" with field=form.floor %}
+        {% include "partials/field.html" with field=form.capacity %}
+      </div>
+      {% include "partials/field.html" with field=form.facilities %}
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" data-modal-submit>Add room</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

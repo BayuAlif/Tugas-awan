@@ -1,0 +1,16 @@
+<div class="toasts" id="toasts" aria-live="polite">
+  {% for message in messages %}
+  <div class="toast toast-{{ message.tags }}" role="status">
+    <span class="toast-icon">{% if message.tags == "success" %}{% icon "circle-check" 18 %}{% elif message.tags == "danger" %}{% icon "circle-x" 18 %}{% else %}{% icon "info" 18 %}{% endif %}</span>
+    <p>{{ message }}</p>
+    <button type="button" class="toast-close" aria-label="Dismiss">{% icon "x" 14 %}</button>
+  </div>
+  {% endfor %}
+</div>
+<template id="toast-template">
+  <div class="toast toast-info" role="status">
+    <span class="toast-icon">{% icon "info" 18 %}</span>
+    <p></p>
+    <button type="button" class="toast-close" aria-label="Dismiss">{% icon "x" 14 %}</button>
+  </div>
+</template>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block body %}
+<main class="auth">
+  <div class="auth-card">
+    <div class="auth-brand">{% include "partials/logo.html" %}<span>RoomBook</span></div>
+    <h1>Login</h1>
+    <p class="auth-sub">Book classrooms, labs and halls on campus.</p>
+
+    <form method="post" class="form-grid" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert">{% icon "circle-x" 16 %}<span>{{ form.non_field_errors.0 }}</span></div>
+      {% endif %}
+      {% include "partials/field.html" with field=form.email %}
+      {% include "partials/field.html" with field=form.password %}
+      <div class="auth-row">
+        <label class="check">{{ form.remember }} Remember me</label>
+        <a href="#" class="link" data-toast="Password resets are handled by the BAAK helpdesk (ext. 1204).">Forgot password?</a>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Login</button>
+    </form>
+
+    <p class="auth-foot">No account yet? <a class="link" href="{% url 'register' %}">Register</a></p>
+  </div>
+
+  <p class="demo-note">
+    Demo admin <span class="mono">admin@kampus.ac.id</span> / <span class="mono">admin12345</span><br>
+    Demo student <span class="mono">mahasiswa@kampus.ac.id</span> / <span class="mono">mahasiswa123</span>
+  </p>
+</main>
+{% endblock %}

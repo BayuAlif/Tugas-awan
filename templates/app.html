@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block body %}
+<header class="topbar">
+  <a class="brand" href="{% url 'dashboard' %}">{% include "partials/logo.html" %}<span>RoomBook</span></a>
+
+  <form class="topbar-search" action="{% url 'room_list' %}" method="get" role="search">
+    {% icon "search" 16 %}
+    <input type="search" name="q" placeholder="Search rooms or buildings" aria-label="Search rooms">
+  </form>
+
+  <div class="topbar-user">
+    <div class="who">
+      <strong>{{ user.first_name|default:user.email }}</strong>
+      <span>{% if user.is_staff %}Admin{% else %}Student{% endif %}</span>
+    </div>
+    <span class="avatar" aria-hidden="true">{{ user|initials }}</span>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-sm" type="submit">{% icon "log-out" 16 %}<span class="hide-sm">Logout</span></button>
+    </form>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <nav class="nav">
+      <a href="{% url 'dashboard' %}" class="nav-link{% if nav == 'dashboard' %} active{% endif %}">{% icon "layout-dashboard" %}<span>Dashboard</span></a>
+      <a href="{% url 'room_list' %}" class="nav-link{% if nav == 'rooms' %} active{% endif %}">{% icon "door-open" %}<span>Rooms</span></a>
+      <a href="{% url 'booking_list' %}" class="nav-link{% if nav == 'bookings' %} active{% endif %}">{% icon "calendar-check" %}<span>Bookings</span>{% if pending_count %}<span class="count" title="Pending requests">{{ pending_count }}</span>{% endif %}</a>
+      <a href="{% url 'booking_create' %}" class="nav-link{% if nav == 'new' %} active{% endif %}">{% icon "calendar-plus" %}<span>New booking</span></a>
+    </nav>
+
+    {% if user.is_staff %}
+    <div class="nav-section">
+      <p class="nav-label">Admin</p>
+      <a href="{% url 'admin:index' %}" class="nav-link">{% icon "settings" %}<span>Django admin</span></a>
+    </div>
+    {% endif %}
+
+    <p class="sidebar-foot">Rooms open 07:00–21:00<br>BAAK · ext. 1204</p>
+  </aside>
+
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{# Reusable confirm dialog for destructive forms (data-confirm="...") #}
+<dialog class="modal modal-sm" id="confirm-dialog">
+  <div class="modal-head">
+    <h2 class="modal-title">Are you sure?</h2>
+  </div>
+  <div class="modal-body">
+    <p class="muted" data-confirm-text></p>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-secondary" data-close>Keep it</button>
+    <button type="button" class="btn btn-danger" data-confirm-ok>Confirm</button>
+  </div>
+</dialog>
+{% endblock %}
