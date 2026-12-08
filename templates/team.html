@@ -1,0 +1,69 @@
+{% extends layout %}
+{% block title %}Profil Anggota{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Profil Anggota Kelompok</h1>
+    <p>Tim pengembang aplikasi <strong>RoomBook</strong> — Campus Room Booking System.</p>
+  </div>
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'dashboard' %}">{% icon "layout-dashboard" 16 %} Dashboard</a>
+  {% else %}
+    <a class="btn btn-primary" href="{% url 'login' %}">{% icon "log-in" 16 %} Masuk ke Aplikasi</a>
+  {% endif %}
+</div>
+
+<section class="stats team-summary">
+  <div class="stat">
+    <div class="stat-label tone-blue">{% icon "layers" 16 %} Aplikasi</div>
+    <div class="stat-value team-stat-title">RoomBook</div>
+    <div class="stat-foot">Sistem peminjaman ruangan kampus</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label tone-blue">{% icon "users" 16 %} Total Anggota</div>
+    <div class="stat-value">{{ members|length }}</div>
+    <div class="stat-foot">Anggota tim pengembang</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label tone-green">{% icon "globe" 16 %} Platform PaaS</div>
+    <div class="stat-value team-stat-title">Vercel</div>
+    <div class="stat-foot">Django &amp; PostgreSQL deployment</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label tone-amber">{% icon "door-open" 16 %} Akses Demo</div>
+    <div class="stat-value team-stat-title">Live App</div>
+    <div class="stat-foot">
+      {% if user.is_authenticated %}
+        <a class="link" href="{% url 'room_list' %}">Lihat daftar ruangan {% icon "arrow-right" 14 %}</a>
+      {% else %}
+        <a class="link" href="{% url 'login' %}">Buka halaman login {% icon "arrow-right" 14 %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="team-grid">
+  {% for m in members %}
+  <article class="room-card team-card">
+    <div class="room-top">
+      <span class="room-code">Anggota 0{{ forloop.counter }}</span>
+      <span class="badge badge-approved"><span class="dot"></span>Aktif</span>
+    </div>
+
+    <div class="team-identity">
+      <span class="team-avatar" aria-hidden="true">{{ m.initials }}</span>
+      <div class="team-info">
+        <h2 class="team-name">{{ m.name }}</h2>
+        <span class="team-nim mono">NIM · {{ m.nim }}</span>
+      </div>
+    </div>
+
+    <div class="room-meta">
+      <div>{% icon "id-card" 15 %}Nomor Induk Mahasiswa: <span class="mono">{{ m.nim }}</span></div>
+      <div>{% icon "building-2" 15 %}Proyek: RoomBook — Campus Room Booking</div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -18,6 +18,9 @@
     </form>
 
     <p class="auth-foot">Already registered? <a class="link" href="{% url 'login' %}">Login</a></p>
+    <p class="auth-foot auth-team-link">
+      <a class="link" href="{% url 'team' %}">{% icon "users" 15 %} Profil Anggota Kelompok</a>
+    </p>
   </div>
 </main>
 {% endblock %}

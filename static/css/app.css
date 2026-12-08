@@ -493,3 +493,69 @@ select.input {
   .search { max-width: none; }
   .auth-card { padding: 24px; }
 }
+
+/* ------------------------------------------------------------ team & public layout */
+.main-public {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.public-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-team-link {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--soft);
+}
+.team-stat-title {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.team-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.team-avatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-50);
+  color: var(--primary);
+  border: 1px solid var(--primary-100);
+  font-size: 16px;
+  font-weight: 600;
+}
+.team-info {
+  min-width: 0;
+}
+.team-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.team-nim {
+  display: inline-block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+@media (max-width: 760px) {
+  .team-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-nav {
+    display: none;
+  }
+}

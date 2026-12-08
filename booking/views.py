@@ -20,6 +20,13 @@ ACTIVE = [Booking.Status.PENDING, Booking.Status.APPROVED]
 HOUR_PX = 48  # height of one hour in the schedule timeline
 DAY_START, DAY_END = 7, 21
 
+TEAM_MEMBERS = [
+    {"name": "Bayu Alif Aryo Wiputra", "nim": "103012430057", "initials": "BA"},
+    {"name": "Ghifar Anshari Rabbani", "nim": "103012400003", "initials": "GA"},
+    {"name": "Jean Yudistira Diva Waluyo", "nim": "103012400113", "initials": "JY"},
+    {"name": "Mikael Eureka Anakotta", "nim": "103012400420", "initials": "ME"},
+]
+
 
 def staff_required(view):
     @wraps(view)
@@ -74,6 +81,15 @@ def logout_view(request):
     logout(request)
     messages.info(request, "You've been logged out.")
     return redirect("login")
+
+
+def team_view(request):
+    """Public group member profiles page (accessible both logged in and logged out)."""
+    layout = "app.html" if request.user.is_authenticated else "public.html"
+    return render(request, "team.html", {
+        "layout": layout,
+        "members": TEAM_MEMBERS,
+    })
 
 
 # ---------------------------------------------------------------- dashboard

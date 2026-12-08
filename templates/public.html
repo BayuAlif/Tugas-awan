@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block body %}
+<header class="topbar">
+  <a class="brand" href="{% url 'login' %}">{% include "partials/logo.html" %}<span>RoomBook</span></a>
+
+  <nav class="public-nav" aria-label="Public navigation">
+    <a href="{% url 'team' %}" class="nav-link active">{% icon "users" 16 %}<span>Profil Anggota</span></a>
+  </nav>
+
+  <div class="topbar-user">
+    <a class="btn btn-secondary btn-sm" href="{% url 'login' %}">{% icon "log-in" 15 %} Login</a>
+    <a class="btn btn-primary btn-sm" href="{% url 'register' %}">Register</a>
+  </div>
+</header>
+
+<main class="main main-public">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

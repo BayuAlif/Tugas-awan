@@ -29,6 +29,7 @@
       <a href="{% url 'room_list' %}" class="nav-link{% if nav == 'rooms' %} active{% endif %}">{% icon "door-open" %}<span>Rooms</span></a>
       <a href="{% url 'booking_list' %}" class="nav-link{% if nav == 'bookings' %} active{% endif %}">{% icon "calendar-check" %}<span>Bookings</span>{% if pending_count %}<span class="count" title="Pending requests">{{ pending_count }}</span>{% endif %}</a>
       <a href="{% url 'booking_create' %}" class="nav-link{% if nav == 'new' %} active{% endif %}">{% icon "calendar-plus" %}<span>New booking</span></a>
+      <a href="{% url 'team' %}" class="nav-link{% if nav == 'team' %} active{% endif %}">{% icon "users" %}<span>Profil Anggota</span></a>
     </nav>
 
     {% if user.is_staff %}

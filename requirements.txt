@@ -1,2 +1,5 @@
 Django>=5.2
-mysqlclient>=2.2.1
+dj-database-url>=2.3
+psycopg[binary]>=3.2
+whitenoise>=6.8
+mysqlclient>=2.2.1; sys_platform == "win32"
