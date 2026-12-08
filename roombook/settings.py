@@ -85,14 +85,15 @@ _database_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
 if _database_url:
     import dj_database_url
 
-    DATABASES = {
-        "default": dj_database_url.parse(
-            _database_url,
-            conn_max_age=0 if os.environ.get("VERCEL") else 600,
-            conn_health_checks=True,
-            ssl_require=True,
-        )
-    }
+    _db = dj_database_url.parse(
+        _database_url,
+        conn_max_age=0 if os.environ.get("VERCEL") else 600,
+        conn_health_checks=True,
+        ssl_require=_database_url.startswith(("postgres://", "postgresql://")),
+    )
+    if os.environ.get("VERCEL"):
+        _db["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES = {"default": _db}
 elif os.environ.get("VERCEL") or os.environ.get("DB_ENGINE") == "sqlite":
     DATABASES = {
         "default": {
